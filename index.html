@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For My Love ❤️</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    body { font-family: 'Poppins', sans-serif; }
+    .romantic-font { font-family: 'Great Vibes', cursive; }
+
+    .heart {
+      position: fixed;
+      top: -10px;
+      font-size: 16px;
+      animation: fall linear infinite;
+      z-index: 0;
+      opacity: 0.8;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(110vh) rotate(360deg); }
+    }
+
+    .glow {
+      animation: glow 2s infinite alternate;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 8px #ff4d6d; }
+      to { text-shadow: 0 0 20px #ff99ac; }
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-pink-200 via-rose-100 to-pink-300 min-h-screen flex items-center justify-center p-4">
+
+  <!-- Musik -->
+  <audio id="music" loop>
+    <source src="https://www.bensound.com/bensound-music/bensound-romantic.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- CARD -->
+  <div class="backdrop-blur-lg bg-white/80 shadow-2xl rounded-3xl p-6 sm:p-8 w-full max-w-md text-center relative z-10">
+
+    <h1 class="romantic-font text-3xl sm:text-5xl text-pink-500 mb-2 glow">Happy Birthday</h1>
+    <h2 class="text-base sm:text-xl text-gray-700 mb-4">Kyanxa Zee Algrecia 💖</h2>
+
+    <p id="countdown" class="text-sm sm:text-base text-gray-600 mb-4"></p>
+
+    <button onclick="startSurprise()" class="w-full bg-pink-500 hover:bg-pink-600 text-white py-2 rounded-full shadow-lg transition">
+      Klik Dong Sayang 💌
+    </button>
+
+    <div id="messages" class="mt-5 text-gray-800 space-y-2 text-sm sm:text-base"></div>
+
+    <div id="gallery" class="hidden mt-5 grid grid-cols-2 gap-2">
+      <img src="img/gambar1.jpeg" class="w-full h-28 object-cover rounded-xl shadow" />
+      <img src="img/gambar4.jpeg" class="w-full h-28 object-cover rounded-xl shadow" />
+      <img src="img/gambar3.jpeg" class="w-full h-28 object-cover rounded-xl shadow" />
+      <img src="img/gambar2.jpeg" class="w-full h-28 object-cover rounded-xl shadow" />
+    </div>
+
+  </div>
+
+  <!-- MINI GAME -->
+  <div id="game" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-20 p-4">
+    <div class="bg-white rounded-2xl p-5 text-center shadow-xl w-full max-w-sm">
+      <h2 class="text-lg font-semibold text-pink-500 mb-2">Mini Game 💖</h2>
+      <p class="text-sm text-gray-600 mb-3">Tangkap hati sebanyak mungkin!</p>
+      <p id="score" class="text-base mb-2">Score: 0</p>
+      <div class="flex gap-2 justify-center mb-3">
+        <button onclick="startGame()" class="flex-1 bg-pink-500 text-white py-2 rounded-full">Mulai 🎮</button>
+        <button onclick="closeGame()" class="flex-1 text-gray-500">Tutup</button>
+      </div>
+      <div id="playArea" class="relative w-full h-40 bg-pink-100 rounded-xl overflow-hidden"></div>
+    </div>
+  </div>
+
+  <script>
+    document.body.addEventListener("click", () => {
+      document.getElementById("music").play();
+    }, { once: true });
+
+    const birthday = new Date("2026-04-03T00:00:00");
+
+    setInterval(() => {
+      const now = new Date().getTime();
+      const d = birthday - now;
+
+      const days = Math.floor(d / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((d % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((d % (1000 * 60 * 60)) / (1000 * 60));
+
+      document.getElementById("countdown").innerText =
+        `Menuju hari kamu: ${days} hari ${hours} jam ${minutes} menit 💕`;
+    }, 1000);
+
+    const texts = [
+      "Hai kyaaw ❤️",
+      "Di antara miliaran manusia...",
+      "Aku beruntung ketemu kamu 💖",
+      "Kamu itu rumah buat aku ✨",
+      "Aku akan selalu milih kamu 😘",
+      "Selamat ulang tahun sayangku 🎂"
+    ];
+
+    function typeText(text, callback) {
+      const container = document.getElementById("messages");
+      const p = document.createElement("p");
+      container.appendChild(p);
+
+      let i = 0;
+      const interval = setInterval(() => {
+        p.innerHTML += text.charAt(i);
+        i++;
+        if (i === text.length) {
+          clearInterval(interval);
+          if (callback) setTimeout(callback, 700);
+        }
+      }, 35);
+    }
+
+    function startSurprise() {
+      const container = document.getElementById("messages");
+      container.innerHTML = "";
+
+      let i = 0;
+      function next() {
+        if (i < texts.length) {
+          typeText(texts[i], next);
+          i++;
+        } else {
+          document.getElementById("gallery").classList.remove("hidden");
+          confetti({ particleCount: 200, spread: 120, origin: { y: 0.6 } });
+          addGameButton();
+        }
+      }
+
+      next();
+    }
+
+    function createHeart() {
+      const heart = document.createElement("div");
+      heart.classList.add("heart");
+
+      const hearts = ["❤️","💖","💕","💘","💝"];
+      heart.innerHTML = hearts[Math.floor(Math.random()*hearts.length)];
+
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.fontSize = (Math.random() * 15 + 12) + "px";
+      heart.style.animationDuration = (Math.random() * 4 + 4) + "s";
+
+      document.body.appendChild(heart);
+
+      setTimeout(() => heart.remove(), 7000);
+    }
+
+    setInterval(createHeart, 300);
+
+    let score = 0;
+    let gameInterval;
+
+    function openGame(){
+      document.getElementById('game').classList.remove('hidden');
+    }
+
+    function closeGame(){
+      document.getElementById('game').classList.add('hidden');
+    }
+
+    function startGame(){
+      score = 0;
+      document.getElementById('score').innerText = 'Score: 0';
+      const area = document.getElementById('playArea');
+      area.innerHTML = '';
+
+      gameInterval = setInterval(() => {
+        const heart = document.createElement('div');
+        heart.innerHTML = '❤️';
+        heart.style.position = 'absolute';
+        heart.style.left = Math.random() * 90 + '%';
+        heart.style.top = Math.random() * 80 + '%';
+        heart.style.cursor = 'pointer';
+        heart.onclick = () => {
+          score++;
+          document.getElementById('score').innerText = 'Score: ' + score;
+          heart.remove();
+        };
+        area.appendChild(heart);
+
+        setTimeout(() => heart.remove(), 1200);
+      }, 350);
+
+      setTimeout(() => {
+        clearInterval(gameInterval);
+        alert('Kamu dapet ' + score + ' ❤️ dari aku 😘');
+      }, 8000);
+    }
+
+    function addGameButton(){
+      const btn = document.createElement('button');
+      btn.innerText = 'Main Game 💕';
+      btn.className = 'mt-4 w-full bg-pink-400 text-white py-2 rounded-full';
+      btn.onclick = openGame;
+      document.querySelector('.backdrop-blur-lg').appendChild(btn);
+    }
+  </script>
+
+</body>
+</html>
